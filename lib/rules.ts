@@ -379,8 +379,15 @@ export type Item = {
 };
 
 const D = /^\d{4}-\d{2}-\d{2}$/;
-function todayJst(): string {
-  return new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10);
+/** JST calendar date (YYYY-MM-DD) for an instant. */
+export function jstCalendarDate(now = new Date()): string {
+  return new Date(now.getTime() + 9 * 3600_000).toISOString().slice(0, 10);
+}
+export function todayJst(): string {
+  return jstCalendarDate();
+}
+export function policyHasStarted(today: string): boolean {
+  return today >= POLICY_START;
 }
 function days(a: string, b: string): number {
   return Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86400_000);
@@ -508,7 +515,7 @@ export function checkHouseRules(input: CheckInput) {
   const policyApplies = refDate >= POLICY_START;
   const daysUntilPolicy = Math.max(0, days(today, POLICY_START));
   const verdict = counts.likely_flagged > 0 ? "fix_needed" : counts.review > 0 || counts.no_match > 0 ? "review_needed" : counts.move_to_section > 0 || counts.use_standard_rule > 0 ? "tidy_up" : "looks_ok";
-  const VERDICT_LABEL = { fix_needed: "Fix before Nov 20", review_needed: "Mostly fine, check a few", tidy_up: "Move rules to the right fields", looks_ok: "Looks OK" } as const;
+  const VERDICT_LABEL = { fix_needed: policyHasStarted(today) ? "Fix now" : "Fix before Nov 20", review_needed: "Mostly fine, check a few", tidy_up: "Move rules to the right fields", looks_ok: "Looks OK" } as const;
   const standardRules = [...new Set(items.filter((i) => i.finding === "use_standard_rule" && i.moveTo).map((i) => i.moveTo!.replace("Standard rule: ", "")))];
 
   const headline =
@@ -524,10 +531,12 @@ export function checkHouseRules(input: CheckInput) {
     policyApplies
       ? bookingDate
         ? `A reservation booked on ${bookingDate} is covered by the new policy (bookings on or after ${POLICY_START}).`
-        : `The new policy applies to reservations booked on or after ${POLICY_START}.`
+        : `The policy already applies to reservations booked on or after ${POLICY_START}.`
       : bookingDate
         ? `A reservation booked on ${bookingDate} (before ${POLICY_START}) is under the previous rules, but the listing editor changed on ${EDITOR_CHANGE}, so fix the listing now.`
-        : `The policy applies to reservations booked on or after ${POLICY_START} (${daysUntilPolicy} days from ${today}); Airbnb's listing editor already changed on ${EDITOR_CHANGE}.`,
+        : policyHasStarted(today)
+          ? `The policy already applies to reservations booked on or after ${POLICY_START}; Airbnb's listing editor changed on ${EDITOR_CHANGE}.`
+          : `The policy applies to reservations booked on or after ${POLICY_START} (${daysUntilPolicy} days from ${today}); Airbnb's listing editor already changed on ${EDITOR_CHANGE}.`,
     counts.legal_exception ? `${counts.legal_exception} item(s) can stay only because a law requires them: disclose them in Requests before booking.` : "",
     standardRules.length ? `Set these as standard rules: ${standardRules.join(", ")}.` : "",
   ].filter(Boolean).join(" ");

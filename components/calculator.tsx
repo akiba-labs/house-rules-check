@@ -22,7 +22,7 @@ const VERDICT_STYLE: Record<string, string> = { fix_needed: "text-red-300", revi
 const LODGING_LABEL: Record<Lodging, string> = { unknown: "Not sure / not in Japan", minpaku: "民泊 (住宅宿泊事業法)", ryokan: "旅館業 (hotel, ryokan, 簡易宿所)" };
 const CHANNEL_LABEL: Record<Channel, string> = { listing: "Listing: House rules and requests", message: "Message after booking", sign: "Sign / notice in the home", in_person: "Told in person" };
 
-export function Calculator({ initial }: { initial?: Shared }) {
+export function Calculator({ initial, japanChecklistHeading = "Japan checklist before Nov 20" }: { initial?: Shared; japanChecklistHeading?: string }) {
   const start = initial ?? EXAMPLE_SHARED;
   const [text, setText] = useState(start.text);
   const [jurisdiction, setJurisdiction] = useState<Jurisdiction>(start.jurisdiction);
@@ -110,7 +110,7 @@ export function Calculator({ initial }: { initial?: Shared }) {
               </ol>
               {r.japanChecklist.length ? (
                 <div className="mt-6">
-                  <h3 className="text-sm font-semibold text-foreground">Japan checklist before Nov 20</h3>
+                  <h3 className="text-sm font-semibold text-foreground">{japanChecklistHeading}</h3>
                   <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-muted">
                     {r.japanChecklist.map((s) => (
                       <li key={s}>{s}</li>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Calculator } from "@/components/calculator";
+import { homePageCopy } from "@/lib/policy-copy";
 import { EXAMPLE_SHARED, PUBLIC_URL, isIndexable, ogPath, parseShared, resultPath, safeCheck } from "@/lib/share";
 import { DISCLAIMER_SHORT, HONESTY } from "@/lib/site";
 
@@ -50,7 +51,7 @@ export default async function ResultPage({ searchParams }: { searchParams: SP })
         </p>
       </section>
       <section className="mt-8">
-        <Calculator initial={shared} />
+        <Calculator initial={shared} japanChecklistHeading={homePageCopy().japanChecklistHeading} />
       </section>
       <p className="mt-8 max-w-3xl text-xs leading-relaxed text-muted">
         {DISCLAIMER_SHORT} {HONESTY}

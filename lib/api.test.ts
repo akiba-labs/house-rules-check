@@ -13,6 +13,8 @@ test(`GET ${EXAMPLE_GET}`, async () => {
   const body = await res.json();
   assert.equal(body.disclaimer, API_DISCLAIMER);
   assert.equal(body.verdict, "fix_needed");
+  assert.equal(body.verdictLabel, "Fix before Nov 20");
+  assert.equal(body.policy.daysUntilPolicy, 23);
   assert.equal(body.counts.total, 3);
   assert.equal(body.items[0].finding, "likely_flagged");
   assert.equal(body.items[1].finding, "likely_flagged");
@@ -47,6 +49,21 @@ test("errors → 400 with example + disclaimer", async () => {
 test("openapi lists the check endpoint", () => {
   const doc = openapiDoc(API_INFO, PUBLIC_URL, Object.values(ENDPOINTS)) as { paths: Record<string, unknown> };
   assert.ok(doc.paths["/api/check"]);
+});
+
+test("after 2026-11-20 the API keeps verdict codes and switches the human label", async () => {
+  const res = await handler(new Request(`${PUBLIC_URL}${EXAMPLE_GET}&today=2026-12-24`));
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.equal(body.verdict, "fix_needed");
+  assert.equal(body.verdictLabel, "Fix now");
+  assert.equal(body.policy.daysUntilPolicy, 0);
+  assert.equal(body.policy.today, "2026-12-24");
+  assert.equal(body.rulesAsOf, "2026-10-28");
+  assert.ok(body.sources.length);
+  assert.equal(body.disclaimer, API_DISCLAIMER);
+  assert.match(body.summary, /already applies to reservations booked on or after 2026-11-20/);
+  assert.doesNotMatch(body.summary, /0 days/);
 });
 
 test("AC temperature limit (EN + JA) → likely_flagged via the API", async () => {

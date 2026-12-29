@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { CardDisclaimer } from "@/components/card-disclaimer";
 import { ShareBar } from "@/components/share-bar";
-import { isGithubPages, pagesSiteUrl } from "@/lib/hosting";
+import { PAGES_SHARE_NOTE, isGithubPages, pagesSiteUrl } from "@/lib/hosting";
 import { CHANNELS, LODGING, type Channel, type Finding, type Jurisdiction, type Lodging } from "@/lib/rules";
 import { EXAMPLE_SHARED, MAX_SHARE_CHARS, PUBLIC_URL, resultPath, safeCheck, type Shared } from "@/lib/share";
 
@@ -122,7 +122,7 @@ export function Calculator({ initial, japanChecklistHeading = "Japan checklist b
                 {shareable ? (
                   <>
                     {isGithubPages ? (
-                      <p className="mb-3 text-xs text-muted">Share the checker. A link to this exact result returns when hosting is back.</p>
+                      <p className="mb-3 text-xs text-muted">{PAGES_SHARE_NOTE}</p>
                     ) : null}
                     <ShareBar url={shareUrl} text={`My Airbnb house rules check → ${r.verdictLabel}: ${r.headline}`} />
                   </>

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Calculator } from "@/components/calculator";
 import { FaqSection, type FaqItem } from "@/components/faq-section";
-import { API_PAUSED_NOTE, isGithubPages, pagesSiteUrl, withBasePath } from "@/lib/hosting";
+import { PAGES_STATIC_NOTE, isGithubPages, pagesSiteUrl, withBasePath } from "@/lib/hosting";
 import { homePageCopy } from "@/lib/policy-copy";
 import { SOURCES } from "@/lib/rules";
 import { EXAMPLE_JA, EXAMPLE_SHARED, PUBLIC_URL, resultPath } from "@/lib/share";
@@ -78,7 +78,7 @@ const faq: FaqItem[] = [
   {
     q: "Is there a free API for AI agents?",
     a: isGithubPages
-      ? API_PAUSED_NOTE
+      ? `Yes. ${PAGES_STATIC_NOTE} GET or POST the check URL (keyless, CORS open). The MCP tool airbnb_house_rules_check is on free-agent-tools.vercel.app/mcp. Every response carries rulesAsOf, sources and a disclaimer.`
       : `Yes. GET ${PUBLIC_URL}/api/check?text=Please%20wash%20the%20dishes.%0ANo%20smoking (keyless, CORS open) or POST {"rules":["...","..."],"jurisdiction":"JP","lodging":"minpaku"}. Policy summary at /api/rules, OpenAPI at /openapi.json, llms.txt, and the MCP tool airbnb_house_rules_check on free-agent-tools.vercel.app/mcp. Every response carries rulesAsOf, sources and a disclaimer.`,
   },
   {
@@ -171,7 +171,7 @@ export default function HomePage() {
         <h2 className="text-lg font-semibold text-foreground">For AI agents and developers</h2>
         {isGithubPages ? (
           <p className="mt-2 text-sm text-muted">
-            {API_PAUSED_NOTE}{" "}
+            {PAGES_STATIC_NOTE}{" "}
             <a className="underline underline-offset-2" href={withBasePath("/llms.txt")}>
               llms.txt
             </a>{" "}

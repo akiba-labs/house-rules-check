@@ -18,7 +18,7 @@
  * 5. List pages that read searchParams (this repo: app/r) in EXTRA_STASH.
  *    Route handlers (route.ts/js) are stashed automatically.
  * 6. When NEXT_PUBLIC_GITHUB_PAGES=1, point /r links at the calculator
- *    and replace API/OpenAPI links with hosting.API_PAUSED_NOTE.
+ *    and replace API/OpenAPI links with hosting.PAGES_STATIC_NOTE.
  *    Prefix raw <a href="/..."> with withBasePath (next/link already
  *    applies basePath). Keep sitemap/robots/metadataBase on
  *    NEXT_PUBLIC_SITE_URL for the Pages build only.
@@ -147,7 +147,7 @@ function annotateLlms() {
   if (!existsSync(file)) return;
   const banner = [
     "> Static GitHub Pages copy. The checker on this site works.",
-    "> The agent API returns when hosting is back. The JSON API, OpenAPI, plugin manifest, share-result links, and preview images below are part of that API.",
+    "> The keyless JSON API, OpenAPI, and plugin manifest are live at the Vercel URLs listed below. Share-result pages and preview images are served on that Vercel app, not on this GitHub Pages copy.",
     "",
     "",
   ].join("\n");
